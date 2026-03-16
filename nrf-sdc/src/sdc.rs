@@ -20,7 +20,8 @@ use embedded_io::ErrorType;
 use nrf_mpsl::MultiprotocolServiceLayer;
 use rand_core::CryptoRng;
 use raw::{
-    sdc_cfg_adv_buffer_cfg_t, sdc_cfg_buffer_cfg_t, sdc_cfg_buffer_count_t, sdc_cfg_role_count_t, sdc_cfg_t,
+    sdc_cfg_adv_buffer_cfg_t, sdc_cfg_buffer_cfg_t, sdc_cfg_buffer_count_t, sdc_cfg_iso_buffer_cfg_t,
+    sdc_cfg_role_count_t, sdc_cfg_t,
     SDC_CFG_TYPE_NONE, SDC_DEFAULT_RESOURCE_CFG_TAG,
 };
 
@@ -440,6 +441,73 @@ impl Builder {
         )
     }
 
+    /// Sets the maximum number of concurrent CIS streams.
+    pub fn cis_count(self, count: u8) -> Result<Self, Error> {
+        self.cfg_set(
+            raw::SDC_CFG_TYPE_CIS_COUNT,
+            sdc_cfg_t {
+                cis_count: sdc_cfg_role_count_t { count },
+            },
+        )
+    }
+
+    /// Sets the maximum number of concurrent BIGs (Broadcast Isochronous Groups).
+    pub fn big_count(self, count: u8) -> Result<Self, Error> {
+        self.cfg_set(
+            raw::SDC_CFG_TYPE_BIG_COUNT,
+            sdc_cfg_t {
+                big_count: sdc_cfg_role_count_t { count },
+            },
+        )
+    }
+
+    /// Sets the maximum number of concurrent sink BIS streams (BIS receiver).
+    pub fn bis_sink_count(self, count: u8) -> Result<Self, Error> {
+        self.cfg_set(
+            raw::SDC_CFG_TYPE_BIS_SINK_COUNT,
+            sdc_cfg_t {
+                bis_sink_count: sdc_cfg_role_count_t { count },
+            },
+        )
+    }
+
+    /// Sets the maximum number of concurrent source BIS streams (BIS broadcaster).
+    pub fn bis_source_count(self, count: u8) -> Result<Self, Error> {
+        self.cfg_set(
+            raw::SDC_CFG_TYPE_BIS_SOURCE_COUNT,
+            sdc_cfg_t {
+                bis_source_count: sdc_cfg_role_count_t { count },
+            },
+        )
+    }
+
+    /// Sets the ISO buffer configuration.
+    ///
+    /// Controls TX/RX SDU and PDU buffer counts and sizes for isochronous streams.
+    pub fn iso_buffer_cfg(
+        self,
+        tx_sdu_buffer_count: u8,
+        tx_sdu_buffer_size: u16,
+        tx_pdu_buffer_per_stream_count: u8,
+        rx_pdu_buffer_per_stream_count: u8,
+        rx_sdu_buffer_count: u8,
+        rx_sdu_buffer_size: u16,
+    ) -> Result<Self, Error> {
+        self.cfg_set(
+            raw::SDC_CFG_TYPE_ISO_BUFFER_CFG,
+            sdc_cfg_t {
+                iso_buffer_cfg: sdc_cfg_iso_buffer_cfg_t {
+                    tx_sdu_buffer_count,
+                    tx_sdu_buffer_size,
+                    tx_pdu_buffer_per_stream_count,
+                    rx_pdu_buffer_per_stream_count,
+                    rx_sdu_buffer_count,
+                    rx_sdu_buffer_size,
+                },
+            },
+        )
+    }
+
     /// Enables support for advertising.
     pub fn support_adv(self) -> Self {
         self.support(raw::sdc_support_adv)
@@ -513,6 +581,26 @@ impl Builder {
     /// Enables support for periodic sync.
     pub fn support_le_periodic_sync(self) -> Self {
         self.support(raw::sdc_support_le_periodic_sync)
+    }
+
+    /// Enables support for CIS in peripheral role (Connected Isochronous Streams).
+    pub fn support_cis_peripheral(self) -> Self {
+        self.support(raw::sdc_support_cis_peripheral)
+    }
+
+    /// Enables support for CIS in central role (Connected Isochronous Streams).
+    pub fn support_cis_central(self) -> Self {
+        self.support(raw::sdc_support_cis_central)
+    }
+
+    /// Enables support for BIS source (Broadcast Isochronous Streams — broadcaster).
+    pub fn support_bis_source(self) -> Self {
+        self.support(raw::sdc_support_bis_source)
+    }
+
+    /// Enables support for BIS sink (Broadcast Isochronous Streams — receiver).
+    pub fn support_bis_sink(self) -> Self {
+        self.support(raw::sdc_support_bis_sink)
     }
 
     /// Enables support for LE power control in central role.
