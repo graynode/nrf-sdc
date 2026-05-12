@@ -28,11 +28,13 @@ nrf54l10-app-ns = ["nrf-mpsl/nrf54l10-app-ns", "nrf-sdc-sys/nrf54l-ns", "nrf54l"
 nrf54l10-app-s = ["nrf-mpsl/nrf54l10-app-s", "nrf-sdc-sys/nrf54l-s", "nrf54l"]
 nrf54l15-app-ns = ["nrf-mpsl/nrf54l15-app-ns", "nrf-sdc-sys/nrf54l-ns", "nrf54l"]
 nrf54l15-app-s = ["nrf-mpsl/nrf54l15-app-s", "nrf-sdc-sys/nrf54l-s", "nrf54l"]
+nrf54lm20-app-s = ["nrf-mpsl/nrf54lm20-app-s", "nrf-sdc-sys/nrf54lm20-app-s", "nrf54l"]
 
 nrf52 = ["nrf-sdc-sys/nrf52"]
 nrf53 = ["nrf-sdc-sys/nrf53"]
 nrf54l = []
 
+multirole = ["central", "peripheral"]
 peripheral = ["nrf-sdc-sys/peripheral"]
 central = ["nrf-sdc-sys/central"]
 
@@ -46,9 +48,8 @@ log = { version = "0.4.27", optional = true }
 nrf-mpsl = { version = "0.3.0", path = "../nrf-mpsl" }
 nrf-sdc-sys = { version = "0.2.0", path = "../nrf-sdc-sys" }
 
-embassy-nrf = "0.9"
-embassy-sync = "0.7"
-embassy-hal-internal = "0.3"
+embassy-nrf = "0.10"
+embassy-sync = "0.8"
 critical-section = "1.2.0"
 rand_core = "0.9"
 embedded-io = "0.7"

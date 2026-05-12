@@ -144,11 +144,13 @@ impl ParseCallbacks for Callback {
     }
 }
 
+#[derive(Debug, Clone, Copy)]
 enum Series {
     Nrf52,
     Nrf53,
     Nrf54l,
     Nrf54lNs,
+    Nrf54lm20,
     Nrf54h,
 }
 
@@ -158,13 +160,15 @@ impl Series {
         let nrf53 = cfg!(feature = "nrf53");
         let nrf54l_s = cfg!(feature = "nrf54l-s");
         let nrf54l_ns = cfg!(feature = "nrf54l-ns");
+        let nrf54lm20_s = cfg!(feature = "nrf54lm20-app-s");
         let nrf54h = cfg!(feature = "nrf54h");
-        match (nrf52, nrf53, nrf54l_s, nrf54l_ns, nrf54h) {
-            (true, false, false, false, false) => Series::Nrf52,
-            (false, true, false, false, false) => Series::Nrf53,
-            (false, false, true, false, false) => Series::Nrf54l,
-            (false, false, false, true, false) => Series::Nrf54lNs,
-            (false, false, false, false, true) => Series::Nrf54h,
+        match (nrf52, nrf53, nrf54l_s, nrf54l_ns, nrf54lm20_s, nrf54h) {
+            (true, false, false, false, false, false) => Series::Nrf52,
+            (false, true, false, false, false, false) => Series::Nrf53,
+            (false, false, true, false, false, false) => Series::Nrf54l,
+            (false, false, false, true, false, false) => Series::Nrf54lNs,
+            (false, false, false, false, true, false) => Series::Nrf54lm20,
+            (false, false, false, false, false, true) => Series::Nrf54h,
             _ => panic!("Exactly one architecture feature must be enabled for nrf_sdc_sys"),
         }
     }
@@ -206,6 +210,20 @@ impl Target {
                 "soft",
                 "nrf54l_ns",
                 "NRF54L15_XXAA",
+                Some("NRF_APPLICATION"),
+            ),
+            (Series::Nrf54lm20, "thumbv8m.main-none-eabihf") => (
+                "cortex-m33",
+                "hard",
+                "nrf54l",
+                "NRF54LM20A_ENGA_XXAA", // TODO: Remove ENGA after updating nrfx to 4.x
+                Some("NRF_APPLICATION"),
+            ),
+            (Series::Nrf54lm20, "thumbv8m.main-none-eabi") => (
+                "cortex-m33",
+                "soft",
+                "nrf54l",
+                "NRF54LM20A_ENGA_XXAA",
                 Some("NRF_APPLICATION"),
             ),
             (Series::Nrf54h, "thumbv8m.main-none-eabihf") => {
@@ -257,18 +275,22 @@ fn bindgen(target: &Target, mem_fns: Rc<RefCell<Vec<u8>>>) -> bindgen::Builder {
 }
 
 fn main() {
-    let target = Target::new(Series::get(), env::var("TARGET").unwrap());
+    let series = Series::get();
+    let target = Target::new(series, env::var("TARGET").unwrap());
 
-    // Only nrf52 series have different binaries depending on the role.
-    let role = if cfg!(feature = "nrf52") {
-        match (cfg!(feature = "peripheral"), cfg!(feature = "central")) {
-            (true, true) => "multirole",
-            (true, false) => "peripheral",
-            (false, true) => "central",
-            (false, false) => panic!("At least one of the \"peripheral\" and/or \"central\" features must be enabled!"),
+    // Only some series have different binaries depending on the role.
+    let role = match series {
+        Series::Nrf53 | Series::Nrf54lNs => "multirole",
+        Series::Nrf52 | Series::Nrf54l | Series::Nrf54lm20 | Series::Nrf54h => {
+            match (cfg!(feature = "peripheral"), cfg!(feature = "central")) {
+                (true, true) => "multirole",
+                (true, false) => "peripheral",
+                (false, true) => "central",
+                (false, false) => {
+                    panic!("At least one of the \"peripheral\" and/or \"central\" features must be enabled!")
+                }
+            }
         }
-    } else {
-        "multirole"
     };
 
     let mem_fns = Rc::new(RefCell::new(Vec::new()));

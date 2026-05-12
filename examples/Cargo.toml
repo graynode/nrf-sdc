@@ -11,10 +11,10 @@ nrf-sdc = { version = "0.4.0", path = "../nrf-sdc", features = ["defmt", "periph
 nrf-mpsl = { version = "0.3.0", path = "../nrf-mpsl", features = ["defmt", "critical-section-impl"] }
 bt-hci = { version = "0.8", default-features = false }
 
-embassy-executor = { version = "0.9", features = ["arch-cortex-m", "executor-thread", "defmt", "executor-interrupt"] }
+embassy-executor = { version = "0.10", features = ["platform-cortex-m", "executor-thread", "defmt", "executor-interrupt"] }
 embassy-time = { version = "0.5", features = ["defmt", "defmt-timestamp-uptime"] }
-embassy-nrf = { version = "0.9", features = ["defmt", "time-driver-rtc1", "gpiote", "unstable-pac"] }
-embassy-sync = { version = "0.7", features = ["defmt"] }
+embassy-nrf = { version = "0.10", features = ["defmt", "time-driver-grtc", "gpiote", "unstable-pac"] }
+embassy-sync = { version = "0.8", features = ["defmt"] }
 
 chacha20 = { version = "0.9.1", default-features = false }
 rand_core = "0.9.3"
@@ -47,13 +47,18 @@ nrf54l15 = [
   "nrf54l"
 ]
 
+nrf54lm20 = [
+  "nrf-sdc/nrf54lm20-app-s",
+  "embassy-nrf/nrf54lm20-app-s",
+  "nrf54l"
+]
+
 nrf52 = []
 nrf54l = []
 
 [[bin]]
 name = "flash"
 path = "src/bin/flash.rs"
-required-features = ["nrf52"]
 
 [[bin]]
 name = "adv-simple"
